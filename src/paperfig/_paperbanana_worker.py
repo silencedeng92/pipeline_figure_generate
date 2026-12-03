@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: MIT AND Apache-2.0
+# Copyright (c) 2026 silencedeng92
+# Portions adapted from PaperBanana (Copyright 2026 Google LLC).
+# Based on agents/retriever_agent.py and agents/visualizer_agent.py at 9ceea03.
+# The adapters bound retrieval prompts, route providers, and preserve native image formats.
 """Execute the PaperBanana agents in their own Python environment."""
 
 import asyncio

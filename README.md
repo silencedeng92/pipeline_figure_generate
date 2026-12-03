@@ -91,3 +91,11 @@ uv run python -m unittest discover -s tests -p test_pipeline_offline.py
 ```
 
 测试覆盖四套预设、跨角色覆盖、区域路由、缺 Key 提示、模拟 Qwen 生图请求、候选拼图、矢量 PDF 裁边和网页任务流程。
+
+## 许可证与致谢
+
+本项目的自有代码采用 [MIT 许可证](LICENSE)，版权人为 `silencedeng92`。上游代码和数据适用各自的许可证。
+
+- PaperBanana 提供参考图检索和候选图生成。[检索提示词](src/paperfig/_paperbanana_retrieval.py)和[生成适配器](src/paperfig/_paperbanana_worker.py)包含改编代码，保留 Google LLC 的版权声明并沿用 Apache-2.0。[上游版本](https://github.com/dwzhu-pku/PaperBanana/tree/9ceea039be86dd40294361856a4b7bf097d9e2b7) · [Apache-2.0 许可证](LICENSES/Apache-2.0.txt) · [Zhu 等，2026](https://arxiv.org/abs/2601.23265)
+- AutoFigure-Edit 提供候选图分割与 SVG 重建接口，安装脚本单独拉取其上游代码。[原 MIT 许可证](https://github.com/ResearAI/AutoFigure-Edit/blob/9382aad466eb367aea6dc1c7108ece8c1920cf53/LICENSE) · [Lin 等，2026](https://arxiv.org/abs/2603.06674)
+- PaperBananaBench 提供检索参考图，由安装脚本单独下载。数据许可与引用信息见[数据集卡](https://huggingface.co/datasets/dwzhu/PaperBananaBench)。
