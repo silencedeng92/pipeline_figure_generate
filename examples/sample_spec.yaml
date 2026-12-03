@@ -1,0 +1,74 @@
+# project_name: adaptive-fusion
+# venue_style: CVPR
+# method_text: |
+#   The system accepts two observations of the same sample. Independent encoders
+#   produce features at matching spatial scales. A reliability estimator scores
+#   each feature stream and sends weights to a fusion block. The fusion block
+#   combines the weighted features, then a prediction head emits the result.
+#   During training only, a consistency objective compares the two encoder outputs.
+# caption: Overview of the adaptive fusion architecture.
+# visual_constraints: |
+#   Use a white background and a restrained blue and teal palette. Arrange the data
+#   flow from left to right with solid arrows. Use dashed arrows for the training
+#   objective. Leave an empty framed slot for a real observation at each input.
+# aspect_ratio: "16:9"
+# resolution: 2K
+# num_candidates: 4
+# reference_images: []
+project_name: MedTool-Agent
+venue_style: CVPR
+method_text: |
+  Stage 0: Offline Self-Verified Planning runs once per K-shot support set. The
+  inputs are K labeled medical images per class and the imaging modality.
+  Strict Nested CV selects and calibrates the Nested System 1 classifier ensemble.
+  Confusion Pair Extraction identifies recurrent class pairs from out-of-fold
+  predictions. Qwen3-VL-8B Tool-Planner + Modality Self-Check proposes compatible
+  tools for each pair. The Image-Grouped Marginal Pairwise-LOO Gate holds out each
+  support image together with all its crops and tests whether an optional tool
+  improves on the core tools. The Frozen Tool Playbook stores the selected
+  ensemble, the tools admitted for each class pair, and the fusion strength.
+
+  Online inference begins with Fast Triage. Query Image x passes through the
+  BiomedCLIP Visual Trunk and Nested System 1 to obtain the two leading classes,
+  c1 and c2. The Uncertainty Gate ranks queries by the gap between their two
+  leading probabilities. Under the default policy, 70% take the fast exit and
+  return c1 directly. The 30% with the smallest gaps enter Specialist System 2
+  with their candidate pair and visual features.
+
+  Specialist System 2 applies two core tools in parallel. ROI_Saliency_Zoom
+  uses a 14×14 patch grid to localize evidence for the candidate pair, while
+  Pairwise_Subspace discriminates between the two classes using support features.
+  Spatial_Anatomy and DeStain_Structure run only when the Frozen Tool Playbook
+  admits them for that pair. Calibrated Log-Odds Fusion combines the admitted
+  tool evidence with the System 1 prior using
+  \ell_{\mathrm{final}} = \ell_{\mathrm{prior}} + \gamma_{\mathrm{tool}}\Delta_{\mathrm{tools}}.
+  A positive final log-odds value selects c1; otherwise the system selects c2.
+  Both paths produce a Final Diagnosis. The specialist path also produces a
+  Heatmap Audit with the saliency map, prior, tool evidence, and final score.
+caption: >-
+  Overview of MedTool-Agent. A K-shot support set determines and freezes the
+  pair-specific tool policy. At inference, confident queries exit after triage,
+  while uncertain queries receive a top-two specialist review with no online
+  VLM tokens.
+visual_constraints: |
+  Use a white background and a restrained navy and teal palette. Place offline
+  planning in a compact upper band and online inference in a larger lower band.
+  Arrange the main flow from left to right. Leave separate framed image slots
+  for the labeled K-shot support set and the single query image.
+
+  Use a diamond for the Uncertainty Gate. Label its outgoing arrows “70% Fast
+  Exit” and “30% Escalate Top-2”. Route the fast-exit arrow directly to Final
+  Diagnosis. Draw the four specialist tools as parallel branches feeding
+  Calibrated Log-Odds Fusion. Show the System 1 prior entering the same fusion
+  block. Place the fusion formula beside the block and attach Heatmap Audit
+  to the specialist output.
+
+  Use solid arrows for data flow and a dashed arrow from Frozen Tool Playbook
+  to the specialist toolbox for policy control. Use filled teal boxes for the
+  two core tools and dashed-outline boxes for the two optional tools. Keep
+  labels readable at CVPR double-column width. If timing is shown, label it
+  “0.12 ms cached tool stage on Brain” to identify the measured scope.
+aspect_ratio: "16:9"
+resolution: 2K
+num_candidates: 4
+reference_images: []

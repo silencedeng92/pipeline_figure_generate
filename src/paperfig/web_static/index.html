@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>paperfig · 论文架构图</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="#new">paperfig<span aria-hidden="true">.</span></a>
+      <a class="button button-primary" href="#new"><span aria-hidden="true">＋</span> 新建任务</a>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="任务历史">
+      <div class="history-heading">
+        <h2>任务历史</h2>
+        <span id="history-count" class="history-count" hidden></span>
+      </div>
+      <p id="history-empty" class="muted">正在读取任务…</p>
+      <ul id="history-list" class="history-list" aria-label="已保存的批次"></ul>
+    </aside>
+    <main id="workspace-main" class="main">
+      <p id="network-error" class="notice notice-error" role="status" hidden></p>
+      <div id="busy-notice" class="notice" hidden>
+        <span>另一个批次正在运行。</span> <a id="active-link" href="#new">查看当前任务</a>
+      </div>
+      <section id="create-view" aria-labelledby="create-title">
+        <div class="page-heading">
+          <h1 id="create-title" tabindex="-1">绘制论文架构图</h1>
+          <p>填写方法和图注，生成一批候选，再选择要重建的图。</p>
+        </div>
+        <form id="figure-form" class="form-surface">
+          <div class="field">
+            <label for="project-name">项目名</label>
+            <input id="project-name" name="project_name" type="text" maxlength="120" placeholder="例如 Adaptive Fusion" required>
+          </div>
+          <div class="field">
+            <label for="method-text">方法</label>
+            <p id="method-help" class="field-help">在模板里补充内容，或直接粘贴论文的 Method 段落。</p>
+            <textarea id="method-text" name="method_text" rows="10" aria-describedby="method-help" required>任务与输入
+
+关键模块
+
+模块如何连接
+
+输出</textarea>
+          </div>
+          <div class="field">
+            <label for="caption">图注</label>
+            <textarea id="caption" name="caption" rows="2" placeholder="用一句话说明这张图展示什么。" required></textarea>
+          </div>
+          <div class="field">
+            <div class="field-title" id="references-title">参考图 <span>可选</span></div>
+            <div id="upload-area" class="upload-area">
+              <div>
+                <p>PNG、JPEG 或 WebP</p>
+                <p id="reference-help" class="field-help">最多 8 张，单张 8 MiB，总计 24 MiB。留空时使用内置参考库。</p>
+              </div>
+              <input id="references" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple aria-labelledby="references-title" aria-describedby="reference-help">
+              <label for="references" class="button button-secondary upload-button">选择图片</label>
+            </div>
+            <ul id="reference-list" class="reference-list" aria-label="已选择的参考图" hidden></ul>
+            <p id="reference-error" class="field-error" role="alert" hidden></p>
+          </div>
+          <details class="settings">
+            <summary>生成设置</summary>
+            <div class="settings-grid">
+              <div class="field">
+                <label for="candidate-count">候选数量</label>
+                <select id="candidate-count" name="num_candidates">
+                  <option>1</option><option>2</option><option>3</option><option selected>4</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="venue-style">会议风格</label>
+                <input id="venue-style" name="venue_style" type="text" list="venue-options" value="NeurIPS" required>
+                <datalist id="venue-options"><option>NeurIPS</option><option>CVPR</option><option>ICLR</option><option>ICML</option><option>ECCV</option></datalist>
+              </div>
+              <div class="field">
+                <label for="aspect-ratio">画幅</label>
+                <select id="aspect-ratio" name="aspect_ratio">
+                  <option selected>16:9</option><option>4:3</option><option>3:2</option><option>1:1</option><option>21:9</option><option>9:16</option><option>3:4</option><option>2:3</option><option>4:5</option><option>5:4</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="resolution">分辨率</label>
+                <select id="resolution" name="resolution"><option>1K</option><option selected>2K</option><option>4K</option></select>
+              </div>
+              <div class="field setting-wide">
+                <label for="visual-constraints">视觉约束 <span>可选</span></label>
+                <textarea id="visual-constraints" name="visual_constraints" rows="3" placeholder="例如采用蓝灰配色，给真实样本图保留一个空框。"></textarea>
+              </div>
+            </div>
+          </details>
+          <div class="form-actions">
+            <p id="form-error" class="field-error" role="alert" hidden></p>
+            <button id="create-button" type="submit" class="button button-primary" disabled>生成候选 <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      </section>
+      <section id="job-view" aria-labelledby="job-title" hidden>
+        <div class="page-heading">
+          <p class="job-meta" id="job-date"></p>
+          <div class="title-row">
+            <h1 id="job-title" tabindex="-1"></h1>
+            <span id="job-status" class="state-pill" role="status"></span>
+          </div>
+        </div>
+        <ol id="progress" class="progress" aria-label="任务进度"></ol>
+        <div id="job-error" class="notice notice-error" hidden>
+          <div>
+            <h2 id="job-error-title"></h2>
+            <pre id="job-error-text"></pre>
+          </div>
+          <button id="retry-button" type="button" class="button button-secondary">重试当前步骤</button>
+        </div>
+        <p id="job-action-error" class="notice notice-error" role="alert" hidden></p>
+        <section id="gallery" class="job-section" aria-labelledby="gallery-title" hidden>
+          <div class="section-heading">
+            <div>
+              <h2 id="gallery-title">候选图</h2>
+              <p id="gallery-help" class="muted"></p>
+            </div>
+            <button id="select-button" type="button" class="button button-primary" hidden></button>
+          </div>
+          <div id="candidate-list" class="candidates" role="radiogroup" aria-labelledby="gallery-title" aria-describedby="gallery-help"></div>
+        </section>
+        <section id="result" class="job-section" aria-labelledby="result-title" hidden>
+          <div class="section-heading">
+            <div>
+              <h2 id="result-title"></h2>
+              <p id="trace-note" class="muted" hidden>此版本使用源图描摹，文字以矢量路径保存。</p>
+            </div>
+            <div class="download-actions">
+              <a id="download-svg" class="button button-secondary" download>下载 SVG</a>
+              <a id="download-pdf" class="button button-primary" download>下载 PDF</a>
+            </div>
+          </div>
+          <div class="comparison">
+            <figure>
+              <figcaption>原始候选 <span>PNG</span></figcaption>
+              <a id="source-link" target="_blank" rel="noopener" aria-label="在新标签页查看原始候选"><img id="source-img" alt="原始候选图的预览"></a>
+            </figure>
+            <figure>
+              <figcaption>重建成品 <span>SVG</span></figcaption>
+              <img id="result-img" alt="重建 SVG 的预览">
+            </figure>
+          </div>
+        </section>
+        <p id="pending-detail" class="pending-detail" hidden></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

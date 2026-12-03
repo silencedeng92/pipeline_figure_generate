@@ -1,0 +1,23 @@
+[project]
+name = "paperfig"
+version = "0.1.0"
+description = "Generate publication architecture diagrams with PaperBanana and AutoFigure-Edit"
+requires-python = ">=3.11"
+dependencies = [
+    "Pillow>=10.1",
+    "PyMuPDF>=1.25,<2",
+    "pydantic>=2.7,<3",
+    "python-dotenv>=1,<2",
+    "PyYAML>=6,<7",
+    "svg2pdf-py==1.1.0",
+]
+
+[project.scripts]
+paperfig = "paperfig.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/paperfig"]
